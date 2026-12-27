@@ -10,13 +10,13 @@ public class RetryNotifier implements Notifier {
     }
 
     public void send(String to, String msg) {
-        int attempts = 0;
+        int retries = 0;
         while (true) {
             try {
                 next.send(to, msg);
                 return;
             } catch (TemporaryFailure e) {
-                if (++attempts >= limit) throw e;
+                if (retries++ >= limit) throw e;
             }
         }
     }

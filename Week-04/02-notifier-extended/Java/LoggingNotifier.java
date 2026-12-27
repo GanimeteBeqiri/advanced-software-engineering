@@ -8,7 +8,13 @@ public class LoggingNotifier implements Notifier {
     public LoggingNotifier(Notifier n) { next = n; }
 
     public void send(String to, String msg) {
-        // TODO 3: regjistro fillimin dhe rezultatin.
-        next.send(to, msg);
+        logs.add("START");
+        boolean success = false;
+        try {
+            next.send(to, msg);
+            success = true;
+        } finally {
+            logs.add(success ? "SUCCESS" : "FAILED");
+        }
     }
 }
