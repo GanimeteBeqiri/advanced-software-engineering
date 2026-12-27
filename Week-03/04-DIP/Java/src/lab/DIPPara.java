@@ -23,6 +23,14 @@ public class DIPPara {
         return p;
     }
 
+    static ReservationService createService(IPayment payment,
+                                            IStorage store,
+                                            INotify notifier,
+                                            Course course) {
+        return new ReservationService(course, new Seats(), configure(),
+                                      payment, store, notifier);
+    }
+
     static String studentScreen(Booking access) {
         return access.reserve(Student1);
     }
@@ -32,12 +40,15 @@ public class DIPPara {
     }
 
     public static void main(String[] args) {
-        ReservationService service = new ReservationService();
-        Course course = service.course;
-        Pricing pricing = service.pricing;
-        List<Reservation> rows = service.store.rows;
-        List<String> messages = service.notifier.messages;
-        List<Integer> charges = service.payment.charges;
+        Course course = new Course();
+        Card_IPayment card = new Card_IPayment();
+        MemoryStore_IStorage store = new MemoryStore_IStorage();
+        smsNotifier_INotify sms = new smsNotifier_INotify();
+        ReservationService service =
+            createService(card, store, sms, course);
+        List<Reservation> rows = store.rows;
+        List<String> messages = sms.messages;
+        List<Integer> charges = card.charges;
 
         System.out.println("Java Advanced   100,00 €   1 vend i lirë");
         String first = studentScreen(service);
@@ -49,5 +60,25 @@ public class DIPPara {
         check(charges.equals(List.of(9000)), "Duhet vetëm një pagesë prej 90 €");
         check(rows.equals(List.of(new Reservation("Student1", "Java Advanced", 9000))), "Ruajtja");
         check(messages.equals(List.of("Student1, Java Advanced u konfirmua për 90,00 €")), "SMS");
+
+        Course declinedCourse = new Course();
+        MemoryStore_IStorage declinedStore = new MemoryStore_IStorage();
+        smsNotifier_INotify declinedSms = new smsNotifier_INotify();
+        ReservationService declinedService = createService(
+            cents -> {
+                check(cents > 0, "Pagesa e refuzuar duhet të ketë shumë pozitive");
+                return false;
+            },
+            declinedStore,
+            declinedSms,
+            declinedCourse);
+
+        String declined = declinedService.reserve(
+            new Student("StudentDeclined", "STUDENT"));
+        check(declined.equals("DECLINED"), "Pagesa e vlefshme u refuzua");
+        check(declinedCourse.seats == 1, "Njoftimi i refuzimit nuk rezervon vend");
+        check(declinedStore.count() == 0, "Njoftimi i refuzimit nuk ruhet");
+        check(declinedSms.messages.isEmpty(),
+              "Njoftimi i refuzimit nuk dërgohet");
     }
 }

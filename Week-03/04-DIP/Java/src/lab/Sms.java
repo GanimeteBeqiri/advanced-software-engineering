@@ -3,7 +3,7 @@ package lab;
 import java.util.*;
 import static lab.DIPPara.euros;
 
-class Sms {
+class Sms implements INotify {
     final List<String> messages = new ArrayList<>();
 
     public void send(Reservation r) {
