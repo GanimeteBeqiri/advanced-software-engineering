@@ -3,6 +3,6 @@ public final class AppConfig {
     public final boolean emailEnabled = true;
     public final boolean smsEnabled = true;
     private AppConfig() {}
-    // TODO 2a: ndaj një instancë.
-    public static AppConfig getInstance() { return new AppConfig(); }
+    private static final AppConfig INSTANCE = new AppConfig();
+    public static AppConfig getInstance() { return INSTANCE ; }
 }
